@@ -6,14 +6,29 @@ from backend.app.aggregation import aggregate_station_records
 from backend.app.cache import get_cached_data, set_cached_data
 from backend.app.grounds import get_all_grounds, get_ground_by_id
 from backend.app.station_matcher import find_nearest_station
+from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
 
+load_dotenv()
 
+from backend.app.auth.router import router as auth_router
 app = FastAPI(
     title="VayuVision API",
     description="Air Quality Intelligence and Ground Comparison Platform",
     version="1.0.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(auth_router)
 
 @app.get("/")
 def root():
