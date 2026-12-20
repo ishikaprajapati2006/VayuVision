@@ -947,3 +947,303 @@
     flex-direction: column;
   }
 }
+/* ==========================================
+   VAYUVISION - MOBILE RESPONSIVE REDESIGN
+   ========================================== */
+
+@media (max-width: 760px) {
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100vh;
+  }
+
+  /* Bottom navigation */
+  .sidebar {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 66px;
+    min-height: 66px;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+
+    padding: 4px 5px;
+    background: #111925;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    border-right: none;
+  }
+
+  .sidebar .brand,
+  .sidebar .sidebar-bottom,
+  .sidebar .workspace-label {
+    display: none !important;
+  }
+
+  .sidebar > div:not(.brand):not(.sidebar-bottom) {
+    display: contents;
+  }
+
+  .sidebar .navigation {
+    display: contents;
+  }
+
+  .sidebar .nav-item {
+    flex: 1;
+    min-width: 0;
+    height: 54px;
+    padding: 5px 1px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+
+    font-size: 9px !important;
+    line-height: 1.1;
+    text-align: center;
+    border-radius: 9px;
+  }
+
+  .sidebar .nav-icon {
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  .sidebar .nav-item.active {
+    background: rgba(34, 211, 238, 0.13);
+    color: #22d3ee;
+  }
+
+  /* Main content */
+  .main-content {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    padding-bottom: 75px;
+  }
+
+  /* Header */
+  .topbar {
+    width: 100%;
+    min-height: 65px;
+    height: auto;
+    padding: 12px 14px;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .breadcrumb {
+    max-width: 100%;
+    min-width: 0;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+
+  .top-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .connection {
+    font-size: 11px;
+  }
+
+  .theme-toggle {
+    font-size: 11px;
+    padding: 9px 12px;
+    white-space: nowrap;
+  }
+
+  /* Dashboard */
+  .dashboard {
+    width: 100%;
+    max-width: 100%;
+    padding: 22px 14px;
+    margin: 0;
+  }
+
+  .welcome-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .welcome-section h1 {
+    font-size: clamp(26px, 7vw, 36px);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .welcome-section p {
+    font-size: 14px;
+  }
+
+  .date-card {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* Hero banner */
+  .admin-banner {
+    width: 100%;
+    min-height: auto;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .admin-banner-content {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .admin-banner h2 {
+    font-size: clamp(25px, 7vw, 34px);
+    line-height: 1.35;
+  }
+
+  .admin-banner p {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .hero-visual {
+    display: none;
+  }
+
+  .hero-button {
+    max-width: 100%;
+    justify-content: center;
+  }
+
+  /* Cards */
+  .stats-grid {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    min-width: 0;
+    padding: 15px;
+  }
+
+  .stat-card h3 {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-panels {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+
+  .panel {
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+  }
+
+  .panel-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .admin-section-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Map */
+  .map-container {
+    width: 100%;
+    height: 320px;
+    min-height: 280px;
+    overflow: hidden;
+  }
+
+  .map-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .map-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Tables */
+  .admin-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-table {
+    min-width: 520px;
+  }
+
+  /* Footer */
+  .footer {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar .nav-item {
+    font-size: 8px !important;
+  }
+
+  .sidebar .nav-icon {
+    font-size: 17px;
+  }
+
+  .dashboard {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+}
