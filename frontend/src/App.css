@@ -1247,3 +1247,62 @@
     padding-right: 11px;
   }
 }
+
+.recommendation-panel {
+  margin-bottom: 24px;
+}
+
+.recommendation-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.recommendation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.recommendation-ground {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.recommendation-rank {
+  font-size: 13px;
+  font-weight: 800;
+  color: #159b76;
+}
+
+.recommendation-row p,
+.recommendation-row small {
+  display: block;
+  color: var(--text);
+  margin-top: 6px;
+}
+
+.recommendation-distance {
+  text-align: right;
+  min-width: 115px;
+}
+
+.recommendation-distance strong {
+  font-size: 19px;
+}
+
+@media (max-width: 600px) {
+  .recommendation-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .recommendation-distance {
+    text-align: left;
+  }
+}

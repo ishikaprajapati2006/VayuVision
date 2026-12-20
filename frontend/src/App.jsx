@@ -43,6 +43,10 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [lastUpdated, setLastUpdated] = useState(null)
 
+  const [recommendations, setRecommendations] = useState([])
+  const [recommendationLoading, setRecommendationLoading] = useState(false)
+  const [recommendationError, setRecommendationError] = useState('')
+
   async function loadData() {
     setLoading(true)
 
@@ -74,6 +78,85 @@ function App() {
 
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function loadRecommendations() {
+    setRecommendationLoading(true)
+    setRecommendationError('')
+    setRecommendations([])
+
+    try {
+      if (!grounds.length) {
+        setRecommendationError('No ground records are currently available.')
+        return
+      }
+
+      const results = await Promise.all(
+        grounds.map(async (ground) => {
+          const id = ground.id || ground.ground_id
+
+          if (!id) return null
+
+          try {
+            const response = await fetch(
+              `${API}/api/v1/grounds/${encodeURIComponent(id)}/nearest-station`
+            )
+
+            if (!response.ok) return null
+
+            const data = await response.json()
+            const nearest = data.nearest_station
+
+            if (!nearest) return null
+
+            const distance = Number(
+              nearest.distance_km ?? nearest.distance
+            )
+
+            return {
+              ground,
+              station: nearest,
+              distance,
+              stationsConsidered: data.stations_considered,
+              recordsScanned: data.source_records_scanned,
+              note: data.important_note
+            }
+          } catch (error) {
+            console.error('Ground lookup failed:', error)
+            return null
+          }
+        })
+      )
+
+      const validResults = results.filter(Boolean)
+
+      setRecommendations(
+        validResults.sort((a, b) => {
+          const aDistance = Number.isFinite(a.distance)
+            ? a.distance
+            : Infinity
+
+          const bDistance = Number.isFinite(b.distance)
+            ? b.distance
+            : Infinity
+
+          return aDistance - bDistance
+        })
+      )
+
+      if (!validResults.length) {
+        setRecommendationError(
+          'Nearest-station information is unavailable for these grounds.'
+        )
+      }
+
+    } catch (error) {
+      console.error('Recommendation error:', error)
+      setRecommendationError('Unable to analyze ground information.')
+
+    } finally {
+      setRecommendationLoading(false)
     }
   }
 
@@ -128,6 +211,99 @@ function App() {
             <span className="orbit-point point-one" />
             <span className="orbit-point point-two" />
             <span className="orbit-point point-three" />
+          </div>
+        </section>
+
+        {/* SMART GROUND INSIGHTS */}
+        <section className="panel recommendation-panel">
+          <div className="panel-heading">
+            <div>
+              <span className="hero-tag">
+                VAYUVISION INTELLIGENCE
+              </span>
+
+              <h2>Smart Ground Insights</h2>
+
+              <p>
+                Explore nearest air-quality monitoring stations
+                for configured cricket grounds.
+              </p>
+            </div>
+
+            <button
+              className="text-button"
+              onClick={loadRecommendations}
+              disabled={recommendationLoading || grounds.length === 0}
+            >
+              {recommendationLoading
+                ? 'Analyzing...'
+                : 'Analyze grounds →'}
+            </button>
+          </div>
+
+          {recommendationLoading && (
+            <div className="empty-state">
+              Retrieving nearest monitoring station information...
+            </div>
+          )}
+
+          {!recommendationLoading && recommendationError && (
+            <div className="empty-state">
+              {recommendationError}
+            </div>
+          )}
+
+          {!recommendationLoading && recommendations.length > 0 && (
+            <div className="recommendation-list">
+              {recommendations.map((item, index) => (
+                <div
+                  className="recommendation-row"
+                  key={item.ground.id || item.ground.ground_id || index}
+                >
+                  <div className="recommendation-ground">
+                    <span className="recommendation-rank">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+
+                    <div>
+                      <strong>
+                        {item.ground.name ||
+                          item.ground.ground_name ||
+                          `Ground ${index + 1}`}
+                      </strong>
+
+                      <p>
+                        {item.ground.city ||
+                          item.ground.location ||
+                          'Location unavailable'}
+                      </p>
+
+                      <small>
+                        Station: {item.station.station ||
+                          item.station.name ||
+                          'Station information available'}
+                      </small>
+                    </div>
+                  </div>
+
+                  <div className="recommendation-distance">
+                    <strong>
+                      {Number.isFinite(item.distance)
+                        ? `${item.distance.toFixed(2)} km`
+                        : 'N/A'}
+                    </strong>
+
+                    <small>Nearest station distance</small>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="admin-note">
+            Results are ordered by monitoring-station distance,
+            not by air cleanliness or outdoor safety. Check
+            pollutant readings and observation freshness separately.
           </div>
         </section>
 
@@ -615,8 +791,8 @@ function MapDashboard({ stations, grounds }) {
             style={{ height: '100%', minHeight: '280px', width: '100%' }}
           >
             <TileLayer
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             />
 
             {view === 'world' && validStations.map((station, index) => (
