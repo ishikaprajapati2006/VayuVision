@@ -5,110 +5,75 @@ import './UserPortal.css'
 const API = 'https://21mg4wpha5.execute-api.ap-south-1.amazonaws.com'
 
 export default function UserPortal() {
-  const [page, setPage] = useState('login')
-  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [user, setUser] = useState(null)
-  const [token, setToken] = useState('')
+  const [otp, setOtp] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
+  const [error, setError] = useState(false)
 
-  async function authenticate(event) {
+  async function requestOTP(event) {
     event.preventDefault()
     setLoading(true)
     setMessage('')
+    setError(false)
 
     try {
-      const endpoint = page === 'register' ? 'register' : 'login'
-
-      const response = await fetch(`${API}/api/v1/auth/${endpoint}`, {
+      const response = await fetch(`${API}/api/v1/auth/request-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(
-          page === 'register'
-            ? { name, email, password }
-            : { email, password }
-        )
+        body: JSON.stringify({ email: email.trim().toLowerCase() })
       })
 
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.detail || 'Authentication failed')
+        throw new Error(data.detail || 'Unable to send OTP')
       }
 
-      setToken(data.access_token)
-      setUser({ name: data.name || name || 'User', email })
-      setPage('dashboard')
-      setPassword('')
-    } catch (error) {
-      setMessage(error.message)
+      setOtpSent(true)
+      setMessage('OTP sent successfully. Check your registered email.')
+    } catch (err) {
+      setError(true)
+      setMessage(err.message)
     } finally {
       setLoading(false)
     }
   }
 
-  function logout() {
-    setUser(null)
-    setToken('')
-    setEmail('')
-    setPassword('')
-    setPage('login')
-  }
+  async function verifyOTP(event) {
+    event.preventDefault()
+    setLoading(true)
+    setMessage('')
+    setError(false)
 
-  if (page === 'dashboard' && user) {
-    return (
-      <div className="user-portal">
-        <header className="user-header">
-          <div className="user-brand">
-            <span>V</span>
-            <div>
-              <strong>VayuVision</strong>
-              <small>USER PORTAL</small>
-            </div>
-          </div>
-          <button className="user-logout" onClick={logout}>Logout</button>
-        </header>
+    try {
+      const response = await fetch(`${API}/api/v1/auth/verify-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          otp: otp.trim()
+        })
+      })
 
-        <main className="user-main">
-          <div className="user-welcome">
-            <span className="user-eyebrow">YOUR ENVIRONMENTAL SPACE</span>
-            <h1>Welcome, {user.name}.</h1>
-            <p>Make informed outdoor activity decisions with environmental data.</p>
-          </div>
+      const data = await response.json()
 
-          <section className="user-feature-grid">
-            {[
-              ['◎', 'Ground Comparison', 'Explore configured sports grounds.'],
-              ['⌖', 'Nearby Stations', 'Explore available monitoring stations.'],
-              ['◈', 'Pollution Readings', 'Review available pollutant observations.'],
-              ['◷', 'Data Freshness', 'Check when observations were recorded.'],
-              ['✦', 'Reliability Insights', 'Understand monitoring data limitations.'],
-              ['↗', 'Activity Planning', 'Use available information to plan outdoor activities.']
-            ].map(([icon, title, description]) => (
-              <article className="user-feature" key={title}>
-                <span>{icon}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </article>
-            ))}
-          </section>
+      if (!response.ok) {
+        throw new Error(data.detail || 'OTP verification failed')
+      }
 
-          <section className="user-info-panel">
-            <h2>Your account</h2>
-            <p>{user.email}</p>
-            <div className="user-token-status">Authenticated user session</div>
-          </section>
+      if (data.access_token) {
+        sessionStorage.setItem('vayu_admin_token', data.access_token)
+      }
 
-          <p className="user-disclaimer">
-            Environmental monitoring readings may not represent exact
-            ground-level conditions. Always check observation time and
-            local guidance before outdoor activities.
-          </p>
-        </main>
-      </div>
-    )
+      window.location.reload()
+    } catch (err) {
+      setError(true)
+      setMessage(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -124,86 +89,90 @@ export default function UserPortal() {
           <div className="user-auth-core">VV</div>
         </div>
 
-        <span className="user-auth-footer">AIRVANTA · WINTER HACKS 2026</span>
+        <span className="user-auth-footer">
+          AIRVANTA · WINTER HACKS 2026
+        </span>
       </div>
 
       <div className="user-auth-form-side">
-        <form className="user-auth-form" onSubmit={authenticate}>
-          <span className="user-eyebrow">WELCOME TO VAYUVISION</span>
+        <form
+          className="user-auth-form"
+          onSubmit={otpSent ? verifyOTP : requestOTP}
+        >
+          <span className="user-eyebrow">SECURE ADMIN ACCESS</span>
 
-          <h2>
-            {page === 'register' ? 'Create account' : 'Welcome back'}
-          </h2>
+          <h2>{otpSent ? 'Verify your identity' : 'Welcome back'}</h2>
 
           <p>
-            {page === 'register'
-              ? 'Register to access your environmental dashboard.'
-              : 'Login to explore your personal dashboard.'}
+            {otpSent
+              ? 'Enter the verification code sent to your registered email.'
+              : 'Sign in to your VayuVision administration dashboard.'}
           </p>
 
-          {page === 'register' && (
-            <label>
-              Full name
-              <input
-                value={name}
-                onChange={event => setName(event.target.value)}
-                placeholder="Enter your name"
-                required
-                minLength={2}
-                maxLength={80}
-              />
-            </label>
-          )}
-
           <label>
-            Email address
+            Admin email address
             <input
               type="email"
               value={email}
               onChange={event => setEmail(event.target.value)}
-              placeholder="you@example.com"
+              placeholder="Enter admin email"
               required
+              disabled={otpSent}
             />
           </label>
 
-          <label>
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={event => setPassword(event.target.value)}
-              placeholder="Minimum 8 characters"
-              required
-              minLength={8}
-              maxLength={128}
-            />
-          </label>
+          {otpSent && (
+            <label>
+              One-time password
+              <input
+                type="text"
+                inputMode="numeric"
+                value={otp}
+                onChange={event =>
+                  setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))
+                }
+                placeholder="Enter 6-digit OTP"
+                required
+                minLength={6}
+                maxLength={6}
+              />
+            </label>
+          )}
 
-          {message && <div className="user-auth-error">{message}</div>}
+          {message && (
+            <div className={error ? 'user-auth-error' : 'user-token-status'}>
+              {message}
+            </div>
+          )}
 
           <button className="user-submit" disabled={loading}>
             {loading
               ? 'Please wait...'
-              : page === 'register'
-                ? 'Create account →'
-                : 'Login →'}
+              : otpSent
+                ? 'Verify OTP →'
+                : 'Send OTP →'}
           </button>
 
-          <div className="user-switch">
-            {page === 'register'
-              ? 'Already have an account?'
-              : "Don't have an account?"}
+          {otpSent && (
+            <div className="user-switch">
+              Wrong email?
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false)
+                  setOtp('')
+                  setMessage('')
+                  setError(false)
+                }}
+              >
+                Change email
+              </button>
+            </div>
+          )}
 
-            <button
-              type="button"
-              onClick={() => {
-                setPage(page === 'register' ? 'login' : 'register')
-                setMessage('')
-              }}
-            >
-              {page === 'register' ? 'Login' : 'Register'}
-            </button>
-          </div>
+          <p className="user-disclaimer">
+            Authorized administrator access only. OTP expires in 5 minutes.
+          </p>
         </form>
       </div>
     </div>
