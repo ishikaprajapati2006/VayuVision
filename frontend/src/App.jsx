@@ -10,7 +10,7 @@ import {
 import 'leaflet/dist/leaflet.css'
 import './App.css'
 
-const API = 'http://127.0.0.1:8000'
+const API = 'https://21mg4wpha5.execute-api.ap-south-1.amazonaws.com'
 
 const navigation = [
   { name: 'Overview', icon: '◫', group: 'MAIN' },
