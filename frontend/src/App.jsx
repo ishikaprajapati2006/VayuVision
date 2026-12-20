@@ -1,4 +1,5 @@
 
+import UserPortal from './UserPortal'
 import { useEffect, useState } from 'react'
 import {
   MapContainer,
@@ -31,7 +32,7 @@ function getArray(data, keys) {
   return []
 }
 
-function App() {
+function AdminApp() {
   const [darkMode, setDarkMode] = useState(
     () => localStorage.getItem('vayu-theme') !== 'light'
   )
@@ -71,11 +72,9 @@ function App() {
 
       setApiStatus('Connected')
       setLastUpdated(new Date())
-
     } catch (error) {
       console.error('VayuVision API error:', error)
       setApiStatus('Disconnected')
-
     } finally {
       setLoading(false)
     }
@@ -150,11 +149,9 @@ function App() {
           'Nearest-station information is unavailable for these grounds.'
         )
       }
-
     } catch (error) {
       console.error('Recommendation error:', error)
       setRecommendationError('Unable to analyze ground information.')
-
     } finally {
       setRecommendationLoading(false)
     }
@@ -214,7 +211,6 @@ function App() {
           </div>
         </section>
 
-        {/* SMART GROUND INSIGHTS */}
         <section className="panel recommendation-panel">
           <div className="panel-heading">
             <div>
@@ -235,9 +231,7 @@ function App() {
               onClick={loadRecommendations}
               disabled={recommendationLoading || grounds.length === 0}
             >
-              {recommendationLoading
-                ? 'Analyzing...'
-                : 'Analyze grounds →'}
+              {recommendationLoading ? 'Analyzing...' : 'Analyze grounds →'}
             </button>
           </div>
 
@@ -323,37 +317,17 @@ function App() {
         </div>
 
         <section className="stats-grid">
-          <StatCard
-            icon="⌖"
-            label="Monitoring stations"
-            value={stations.length}
-            detail="Stations returned by API"
-            color="cyan"
-          />
+          <StatCard icon="⌖" label="Monitoring stations"
+            value={stations.length} detail="Stations returned by API" color="cyan" />
 
-          <StatCard
-            icon="◎"
-            label="Configured grounds"
-            value={grounds.length}
-            detail="Ground records returned by API"
-            color="purple"
-          />
+          <StatCard icon="◎" label="Configured grounds"
+            value={grounds.length} detail="Ground records returned by API" color="purple" />
 
-          <StatCard
-            icon="⌁"
-            label="Backend status"
-            value={apiStatus}
-            detail="API health endpoint"
-            color="green"
-          />
+          <StatCard icon="⌁" label="Backend status"
+            value={apiStatus} detail="API health endpoint" color="green" />
 
-          <StatCard
-            icon="◈"
-            label="Admin workspace"
-            value="Active"
-            detail="Local administration interface"
-            color="orange"
-          />
+          <StatCard icon="◈" label="Admin workspace"
+            value="Active" detail="Local administration interface" color="orange" />
         </section>
 
         <section className="admin-panels">
@@ -364,10 +338,8 @@ function App() {
                 <p>Configured locations</p>
               </div>
 
-              <button
-                className="text-button"
-                onClick={() => setActiveTab('Ground Management')}
-              >
+              <button className="text-button"
+                onClick={() => setActiveTab('Ground Management')}>
                 View all →
               </button>
             </div>
@@ -392,16 +364,12 @@ function App() {
 
             <div className="health-row">
               <span>Station endpoint</span>
-              <strong>
-                {stations.length ? 'Data received' : 'No records'}
-              </strong>
+              <strong>{stations.length ? 'Data received' : 'No records'}</strong>
             </div>
 
             <div className="health-row">
               <span>Ground endpoint</span>
-              <strong>
-                {grounds.length ? 'Data received' : 'No records'}
-              </strong>
+              <strong>{grounds.length ? 'Data received' : 'No records'}</strong>
             </div>
 
             <div className="admin-note">
@@ -422,15 +390,11 @@ function App() {
             <p>{grounds.length} ground records retrieved from backend</p>
           </div>
 
-          <button className="text-button" onClick={loadData}>
-            ↻ Refresh
-          </button>
+          <button className="text-button" onClick={loadData}>↻ Refresh</button>
         </div>
 
         {grounds.length === 0 ? (
-          <div className="empty-state">
-            No ground records available from the API.
-          </div>
+          <div className="empty-state">No ground records available from the API.</div>
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -449,9 +413,7 @@ function App() {
                     <td>{ground.name || ground.ground_name || `Ground ${index + 1}`}</td>
                     <td>{ground.city || ground.location || '—'}</td>
                     <td>{ground.latitude ?? '—'}, {ground.longitude ?? '—'}</td>
-                    <td>
-                      <span className="table-status">Retrieved</span>
-                    </td>
+                    <td><span className="table-status">Retrieved</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -471,15 +433,11 @@ function App() {
             <p>Station records retrieved from backend (first 100)</p>
           </div>
 
-          <button className="text-button" onClick={loadData}>
-            ↻ Refresh
-          </button>
+          <button className="text-button" onClick={loadData}>↻ Refresh</button>
         </div>
 
         {stations.length === 0 ? (
-          <div className="empty-state">
-            No station records available from the API.
-          </div>
+          <div className="empty-state">No station records available from the API.</div>
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -500,8 +458,7 @@ function App() {
                     <td>
                       {station.last_update ||
                         station.observed_at ||
-                        station.observation_times?.[0] ||
-                        '—'}
+                        station.observation_times?.[0] || '—'}
                     </td>
                     <td>{station.latitude ?? '—'}, {station.longitude ?? '—'}</td>
                   </tr>
@@ -568,14 +525,10 @@ function App() {
         <div className="panel-heading">
           <div>
             <h2>System health</h2>
-            <p>Current local backend status</p>
+            <p>Current backend status</p>
           </div>
 
-          <button
-            className="text-button"
-            onClick={loadData}
-            disabled={loading}
-          >
+          <button className="text-button" onClick={loadData} disabled={loading}>
             {loading ? 'Checking...' : 'Run health check ↻'}
           </button>
         </div>
@@ -597,14 +550,12 @@ function App() {
 
         <div className="health-row">
           <span>Last successful refresh</span>
-          <strong>
-            {lastUpdated ? lastUpdated.toLocaleTimeString() : 'Not available'}
-          </strong>
+          <strong>{lastUpdated ? lastUpdated.toLocaleTimeString() : 'Not available'}</strong>
         </div>
 
         <div className="admin-note">
-          This page currently monitors the local API. Authentication,
-          user administration and server logs require additional backend support.
+          Authentication, user administration and server logs require
+          additional backend support.
         </div>
       </div>
     )
@@ -626,22 +577,16 @@ function App() {
             <div className="workspace-label">{group}</div>
 
             <nav className="navigation">
-              {navigation
-                .filter(item => item.group === group)
-                .map(item => (
-                  <button
-                    key={item.name}
-                    className={
-                      activeTab === item.name
-                        ? 'nav-item active'
-                        : 'nav-item'
-                    }
-                    onClick={() => setActiveTab(item.name)}
-                  >
-                    <span className="nav-icon">{item.icon}</span>
-                    {item.name}
-                  </button>
-                ))}
+              {navigation.filter(item => item.group === group).map(item => (
+                <button
+                  key={item.name}
+                  className={activeTab === item.name ? 'nav-item active' : 'nav-item'}
+                  onClick={() => setActiveTab(item.name)}
+                >
+                  <span className="nav-icon">{item.icon}</span>
+                  {item.name}
+                </button>
+              ))}
             </nav>
           </div>
         ))}
@@ -650,14 +595,10 @@ function App() {
           <div className="help-card">
             <div className="help-icon">✦</div>
             <strong>VayuVision Intelligence</strong>
-            <p>
-              Environmental monitoring with data reliability insights.
-            </p>
+            <p>Environmental monitoring with data reliability insights.</p>
           </div>
 
-          <div className="team-label">
-            AIRVANTA · WINTER HACKS 2026
-          </div>
+          <div className="team-label">AIRVANTA · WINTER HACKS 2026</div>
         </div>
       </aside>
 
@@ -675,10 +616,7 @@ function App() {
               API {apiStatus}
             </div>
 
-            <button
-              className="theme-toggle"
-              onClick={() => setDarkMode(value => !value)}
-            >
+            <button className="theme-toggle" onClick={() => setDarkMode(value => !value)}>
               {darkMode ? '☀ Light mode' : '☾ Dark mode'}
             </button>
           </div>
@@ -687,14 +625,8 @@ function App() {
         <div className="dashboard">
           <section className="welcome-section">
             <div>
-              <div className="eyebrow">
-                VAYUVISION · ADMINISTRATION
-              </div>
-
-              <h1>
-                Admin <span>Control Center.</span>
-              </h1>
-
+              <div className="eyebrow">VAYUVISION · ADMINISTRATION</div>
+              <h1>Admin <span>Control Center.</span></h1>
               <p>{pageDescriptions[activeTab]}</p>
             </div>
 
@@ -757,17 +689,10 @@ function MapDashboard({ stations, grounds }) {
           </div>
 
           <div className="map-controls">
-            <button
-              className="text-button"
-              onClick={() => setView('world')}
-            >
+            <button className="text-button" onClick={() => setView('world')}>
               World Overview
             </button>
-
-            <button
-              className="text-button"
-              onClick={() => setView('city')}
-            >
+            <button className="text-button" onClick={() => setView('city')}>
               Bhopal City
             </button>
           </div>
@@ -781,11 +706,7 @@ function MapDashboard({ stations, grounds }) {
         <div className="map-container">
           <MapContainer
             key={view}
-            center={
-              view === 'world'
-                ? [20, 78]
-                : [23.225154, 77.456911]
-            }
+            center={view === 'world' ? [20, 78] : [23.225154, 77.456911]}
             zoom={view === 'world' ? 5 : 12}
             scrollWheelZoom={true}
             style={{ height: '100%', minHeight: '280px', width: '100%' }}
@@ -798,10 +719,7 @@ function MapDashboard({ stations, grounds }) {
             {view === 'world' && validStations.map((station, index) => (
               <CircleMarker
                 key={`station-${index}`}
-                center={[
-                  Number(station.latitude),
-                  Number(station.longitude)
-                ]}
+                center={[Number(station.latitude), Number(station.longitude)]}
                 radius={8}
                 pathOptions={{
                   color: '#22d3ee',
@@ -819,38 +737,32 @@ function MapDashboard({ stations, grounds }) {
               </CircleMarker>
             ))}
 
-            {(view === 'world' ? validGrounds : bhopalGrounds).map(
-              (ground, index) => (
-                <CircleMarker
-                  key={`ground-${index}`}
-                  center={[
-                    Number(ground.latitude),
-                    Number(ground.longitude)
-                  ]}
-                  radius={10}
-                  pathOptions={{
-                    color: '#c084fc',
-                    fillColor: '#a855f7',
-                    fillOpacity: 0.9
-                  }}
-                >
-                  <Popup>
-                    <strong>{ground.name}</strong>
-                    <br />
-                    {ground.city}, {ground.state}
-                    <br />
-                    <br />
-                    <strong>Coordinate status:</strong>
-                    <br />
-                    {ground.coordinate_status || 'Not specified'}
-                    <br />
-                    <strong>Station connection:</strong>
-                    <br />
-                    No valid nearby station found.
-                  </Popup>
-                </CircleMarker>
-              )
-            )}
+            {(view === 'world' ? validGrounds : bhopalGrounds).map((ground, index) => (
+              <CircleMarker
+                key={`ground-${index}`}
+                center={[Number(ground.latitude), Number(ground.longitude)]}
+                radius={10}
+                pathOptions={{
+                  color: '#c084fc',
+                  fillColor: '#a855f7',
+                  fillOpacity: 0.9
+                }}
+              >
+                <Popup>
+                  <strong>{ground.name}</strong>
+                  <br />
+                  {ground.city}, {ground.state}
+                  <br />
+                  <strong>Coordinate status:</strong>
+                  <br />
+                  {ground.coordinate_status || 'Not specified'}
+                  <br />
+                  <strong>Station connection:</strong>
+                  <br />
+                  No valid nearby station found.
+                </Popup>
+              </CircleMarker>
+            ))}
           </MapContainer>
         </div>
 
@@ -861,20 +773,9 @@ function MapDashboard({ stations, grounds }) {
         </div>
 
         <div className="map-summary">
-          <div>
-            <strong>{validStations.length}</strong>
-            <span>Station records</span>
-          </div>
-
-          <div>
-            <strong>{validGrounds.length}</strong>
-            <span>Ground records</span>
-          </div>
-
-          <div>
-            <strong>{bhopalGrounds.length}</strong>
-            <span>Bhopal grounds</span>
-          </div>
+          <div><strong>{validStations.length}</strong><span>Station records</span></div>
+          <div><strong>{validGrounds.length}</strong><span>Ground records</span></div>
+          <div><strong>{bhopalGrounds.length}</strong><span>Bhopal grounds</span></div>
         </div>
       </div>
     </div>
@@ -888,7 +789,6 @@ function StatCard({ icon, label, value, detail, color }) {
         <span>{label}</span>
         <span className={`stat-icon ${color}`}>{icon}</span>
       </div>
-
       <h3>{value}</h3>
       <p>{detail}</p>
     </div>
@@ -897,11 +797,7 @@ function StatCard({ icon, label, value, detail, color }) {
 
 function GroundList({ grounds }) {
   if (!grounds.length) {
-    return (
-      <div className="empty-state">
-        No ground records returned by the API.
-      </div>
-    )
+    return <div className="empty-state">No ground records returned by the API.</div>
   }
 
   return grounds.map((ground, index) => (
@@ -909,13 +805,8 @@ function GroundList({ grounds }) {
       <div className="ground-avatar">🏏</div>
 
       <div className="ground-info">
-        <strong>
-          {ground.name || ground.ground_name || `Ground ${index + 1}`}
-        </strong>
-
-        <span>
-          {ground.city || ground.location || 'Location not provided'}
-        </span>
+        <strong>{ground.name || ground.ground_name || `Ground ${index + 1}`}</strong>
+        <span>{ground.city || ground.location || 'Location not provided'}</span>
       </div>
 
       <span className="ground-arrow">→</span>
@@ -925,14 +816,14 @@ function GroundList({ grounds }) {
 
 function Status({ status }) {
   return (
-    <span
-      className={`table-status ${
-        status === 'Connected' ? 'online' : 'offline'
-      }`}
-    >
+    <span className={`table-status ${status === 'Connected' ? 'online' : 'offline'}`}>
       {status}
     </span>
   )
+}
+
+function App() {
+  return <UserPortal />
 }
 
 export default App
